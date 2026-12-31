@@ -588,7 +588,7 @@ export default class App extends Component {
           return;
         }
         const id = newId();
-        this.setState((st) => ({ aItems: st.aItems.concat([{ id: id, name: nm, qty: 1 }]), aItemName: '' }));
+        this.setState((st) => ({ aItems: [{ id: id, name: nm, qty: 1 }].concat(st.aItems), aItemName: '' }));
       };
       v.itemRows = s.aItems.map((it) => ({
         name: it.name,
