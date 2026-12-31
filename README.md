@@ -10,6 +10,10 @@ BillAdda splits group expenses and keeps food orders, then shares the list on Wh
 
 There is no account and no server. Data stays in the browser on one device, so clearing that browser's data deletes it.
 
+## Use it on Android
+
+Open <https://sharathhc529.github.io/BillAdda/> in Chrome, then choose **Install app** or **Add to Home screen** from the menu. Every change to `main` is tested and published there by GitHub Actions.
+
 ## Run it
 
 Needs Node.js 22.12 or newer.
