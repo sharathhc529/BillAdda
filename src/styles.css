@@ -136,20 +136,6 @@ button:focus-visible {
   background: #fff1ec;
   color: #c2410c;
 }
-.delete-order {
-  flex-shrink: 0;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 1.5px solid #fdba9b;
-  border-radius: 12px;
-  background: #ffffff;
-  color: #c2410c;
-  font-size: 15px;
-  font-weight: 600;
-}
 .order-items {
   margin: 0 16px;
   padding: 4px 0;
