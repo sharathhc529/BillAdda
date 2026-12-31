@@ -1,7 +1,9 @@
 // Reads phrases such as "2 masala dosa and 3 coffee", "make it 4", "one more dosa" or
 // "remove coffee", in any supported language, and returns the updated list.
-// `last` is the id of the item a bare number or "it" refers to.
-export function readFood(items, text, { voice = false, last = null, T = (s) => s, newId = () => crypto.randomUUID() } = {}) {
+// `last` is the id of the item a bare number or "it" refers to, and `base` is how many of it
+// there were before it was last mentioned. Saying an item again adds to it: "dosa" adds one,
+// "2 dosa" or "dosa 2" adds two, and "dosa" followed by "two" also adds two. "Make it 4" sets it.
+export function readFood(items, text, { voice = false, last = null, base = 0, T = (s) => s, newId = () => crypto.randomUUID() } = {}) {
   const W = {
     a: 1,
     an: 1,
@@ -88,7 +90,8 @@ export function readFood(items, text, { voice = false, last = null, T = (s) => s
     const near = list.filter((i) => key(i.name).indexOf(key(nm)) >= 0);
     return exact(nm) || (near.length === 1 ? near[0] : undefined);
   };
-  const set = (it, q) => {
+  const set = (it, q, before = 0) => {
+    base = before;
     it.qty = Math.min(99, q);
     last = it.id;
     if (it.qty <= 0) {
@@ -146,7 +149,7 @@ export function readFood(items, text, { voice = false, last = null, T = (s) => s
       q = 0;
     if (w.length === 1 && num(w[0])) {
       const it = find('');
-      if (it) set(it, num(w[0]));
+      if (it) set(it, base + num(w[0]), base);
       else missing('');
       return;
     }
@@ -159,21 +162,19 @@ export function readFood(items, text, { voice = false, last = null, T = (s) => s
       if (w.length > 1 && /^of$/i.test(w[0])) w = w.slice(1);
     }
     const end = num(w[w.length - 1]);
-    let fixed = false;
     if (!q && w.length > 1 && end && end <= 20) {
       q = end;
       w = w.slice(0, -1);
-      fixed = true;
     }
     const nm = w.join(' '),
       hit = exact(nm);
     if (hit) {
-      set(hit, fixed ? q : hit.qty + (q || 1));
+      set(hit, hit.qty + (q || 1), hit.qty);
       return;
     }
     const it = { id: newId(), name: nm.charAt(0).toUpperCase() + nm.slice(1), qty: 0 };
     list.push(it);
     set(it, q || 1);
   });
-  return { items: list, last: last, note: said.join(', ') };
+  return { items: list, last: last, base: base, note: said.join(', ') };
 }
