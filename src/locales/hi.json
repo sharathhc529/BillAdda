@@ -157,5 +157,6 @@
   "Couldn't save on this device. Free up some space.": "इस डिवाइस पर सेव नहीं हुआ। थोड़ी जगह खाली करें।",
   "Delete group": "ग्रुप मिटाएँ",
   "Delete \"{a}\" and everything in it?": "\"{a}\" और उसका सब कुछ मिटाएँ?",
-  "The microphone is not available. Allow it in your browser, or type \"2 masala dosa\".": "माइक उपलब्ध नहीं है। ब्राउज़र में अनुमति दें, या \"2 मसाला डोसा\" लिखें।"
+  "The microphone is not available. Allow it in your browser, or type \"2 masala dosa\".": "माइक उपलब्ध नहीं है। ब्राउज़र में अनुमति दें, या \"2 मसाला डोसा\" लिखें।",
+  "Delete order": "ऑर्डर मिटाएँ"
 }

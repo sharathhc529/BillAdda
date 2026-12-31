@@ -157,5 +157,6 @@
   "Couldn't save on this device. Free up some space.": "இந்தச் சாதனத்தில் சேமிக்க முடியவில்லை. சிறிது இடம் காலி செய்யவும்.",
   "Delete group": "குழுவை அழி",
   "Delete \"{a}\" and everything in it?": "\"{a}\" மற்றும் அதில் உள்ள அனைத்தையும் அழிக்கவா?",
-  "The microphone is not available. Allow it in your browser, or type \"2 masala dosa\".": "மைக் இல்லை. உலாவியில் அனுமதி தரவும், அல்லது \"2 மசாலா தோசை\" என எழுதவும்."
+  "The microphone is not available. Allow it in your browser, or type \"2 masala dosa\".": "மைக் இல்லை. உலாவியில் அனுமதி தரவும், அல்லது \"2 மசாலா தோசை\" என எழுதவும்.",
+  "Delete order": "ஆர்டரை அழி"
 }

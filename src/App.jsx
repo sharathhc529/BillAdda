@@ -678,6 +678,12 @@ export default class App extends Component {
         return { label: o[1], pressed: p, bg: c.bg, fg: c.fg, pick: () => this.setState({ gTab: o[0] }) };
       });
       v.noOrders = orders.length === 0;
+      const deleteOrder = (o) => {
+        if (!window.confirm(T('Delete "{a}" and everything in it?', { a: o.name }))) return;
+        this.updGroup((gg) => Object.assign({}, gg, { orders: (gg.orders || []).filter((y) => y.id !== o.id) }));
+        this.go('group', { gTab: 'food', oEditId: null });
+        this.say(T('Deleted "{a}"', { a: o.name }));
+      };
       v.orderRows = orders.map((o) => ({
         id: o.id,
         name: o.name,
@@ -697,10 +703,7 @@ export default class App extends Component {
             oLast: null,
             oBase: 0,
           }),
-        remove: () => {
-          this.updGroup((gg) => Object.assign({}, gg, { orders: (gg.orders || []).filter((y) => y.id !== o.id) }));
-          this.say(T('Deleted "{a}"', { a: o.name }));
-        },
+        remove: () => deleteOrder(o),
       }));
       v.goOrder = () => this.go('order', { oEditId: null, oName: '', oItems: [], oItemName: '', oLast: null, oBase: 0 });
       v.orderTitle = T(s.oEditId ? 'Edit food order' : 'New food order');
@@ -733,7 +736,19 @@ export default class App extends Component {
       v.oCountLabel = s.oItems.length ? T('Your order') + ' · ' + countText(count(s.oItems)) : T('Your order');
       v.oTotal = formatRupees(cost(s.oItems));
       v.oPriceNote = priceNote(s.oItems) || T('Prices are optional. You can add them later.');
+      const editing = orders.find((o) => o.id === s.oEditId);
+      v.canDeleteOrder = !!editing;
+      v.deleteOrder = () => deleteOrder(editing);
       v.oItemRows = s.oItems.map((it) => ({
+        id: it.id,
+        removeLabel: T('Remove {a}', { a: it.name }),
+        remove: () =>
+          this.setState((st) => ({
+            oItems: st.oItems.filter((y) => y.id !== it.id),
+            oLast: st.oLast === it.id ? null : st.oLast,
+            oBase: st.oLast === it.id ? 0 : st.oBase,
+            oNote: T('Removed {a}', { a: it.name }),
+          })),
         name: it.name,
         price: it.price || '',
         priceLabel: T('Price of one {a}', { a: it.name }),
