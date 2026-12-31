@@ -173,7 +173,7 @@ export function readFood(items, text, { voice = false, last = null, base = 0, T 
       return;
     }
     const it = { id: newId(), name: nm.charAt(0).toUpperCase() + nm.slice(1), qty: 0 };
-    list.push(it);
+    list.unshift(it); // newest on top
     set(it, q || 1);
   });
   return { items: list, last: last, base: base, note: said.join(', ') };

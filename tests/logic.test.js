@@ -11,7 +11,9 @@ const speak = (phrases, options = {}) => {
 
 describe('reading food phrases', () => {
   test('food first, then the number', () => expect(speak(['masala dosa', 'four'])).toEqual(['4 Masala dosa']));
-  test('several items', () => expect(speak(['2 coffee and 3 idli'])).toEqual(['2 Coffee', '3 Idli']));
+  test('several items', () => expect(speak(['2 coffee and 3 idli'])).toEqual(['3 Idli', '2 Coffee']));
+  test('new items go on top, repeated ones stay in place', () =>
+    expect(speak(['dosa', 'idli', 'coffee', 'dosa'])).toEqual(['1 Coffee', '1 Idli', '2 Dosa']));
   test('changes', () => expect(speak(['2 coffee', 'dosa', 'make it 3', 'one more coffee', 'remove dosa'])).toEqual(['3 Coffee']));
   test.each([
     [['masala dosa', 'masala dosa'], '2 Masala dosa'],
@@ -25,7 +27,7 @@ describe('reading food phrases', () => {
     expect(speak(phrases)).toEqual([result]);
     expect(speak(phrases, { voice: true })).toEqual([result]);
   });
-  test('names with numbers', () => expect(speak(['chicken 65', '7 up'])).toEqual(['1 Chicken 65', '1 7 up']));
+  test('names with numbers', () => expect(speak(['chicken 65', '7 up'])).toEqual(['1 7 up', '1 Chicken 65']));
   test('dish names with "and"', () => expect(speak(['fish and chips'], { voice: true })).toEqual(['1 Fish and chips']));
   test.each([
     ['ಎರಡು ದೋಸೆ ಮತ್ತು ಒಂದು ಕಾಫಿ', 'ಇನ್ನೊಂದು ಕಾಫಿ', 'ದೋಸೆ ತೆಗೆಯಿರಿ', '2 ಕಾಫಿ'],
