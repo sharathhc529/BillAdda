@@ -74,7 +74,7 @@ export default class App extends Component {
       oItemName: '',
       oLast: null,
       oBase: 0,
-      oListening: false,
+      voice: '', // '', 'tap', 'hold', or 'finishing' once a held button is released
       oNote: '',
     };
   }
@@ -146,13 +146,14 @@ export default class App extends Component {
   }
   componentWillUnmount() {
     clearTimeout(this.t);
+    clearTimeout(this.finishTimer);
     window.removeEventListener('popstate', this.onPop);
     window.removeEventListener('beforeinstallprompt', this.onInstallReady);
     const rec = this.rec;
     this.rec = null;
     if (rec) rec.abort();
   }
-  stopVoice(note) {
+  stopVoice(note, keepNote = false) {
     const rec = this.rec;
     this.rec = null;
     if (rec) {
@@ -162,9 +163,11 @@ export default class App extends Component {
         /* already stopped */
       }
     }
-    this.setState({ oListening: false, oNote: note || '' });
+    clearTimeout(this.finishTimer);
+    this.setState((st) => ({ voice: '', oNote: keepNote ? st.oNote : note || '' }));
   }
-  startVoice() {
+  startVoice(mode) {
+    this.stopVoice();
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const T = (en, p) => this.T(en, p);
     const blocked = T('The microphone is not available. Allow it in your browser, or type "2 masala dosa".');
@@ -174,11 +177,13 @@ export default class App extends Component {
     }
     const rec = new SR();
     this.rec = rec;
+    let heardAny = false;
     rec.lang = this.state.lang + '-IN';
     rec.interimResults = false;
     rec.continuous = false;
     rec.onresult = (ev) => {
       if (this.rec !== rec) return;
+      heardAny = true;
       const heard = ev.results[ev.results.length - 1][0].transcript;
       this.setState((st) => {
         const out = readFood(st.oItems, heard, { voice: true, last: st.oLast, base: st.oBase, T });
@@ -187,6 +192,8 @@ export default class App extends Component {
     };
     rec.onerror = (ev) => {
       if (this.rec !== rec) return;
+      // While the button is held, silence is fine; onend decides what happens next.
+      if (mode === 'hold' && (ev.error === 'no-speech' || ev.error === 'aborted')) return;
       this.stopVoice(
         ev.error === 'no-speech'
           ? T('Nothing heard. Tap the mic to try again.')
@@ -197,9 +204,13 @@ export default class App extends Component {
               : blocked,
       );
     };
-    // Each phrase ends a session, so listen again until the person taps Stop.
+    // Each phrase ends a session, so listen again until the person taps Stop or lets go.
     rec.onend = () => {
       if (this.rec !== rec) return;
+      if (rec.released) {
+        this.stopVoice(T('Nothing heard. Keep holding while you speak.'), heardAny);
+        return;
+      }
       try {
         rec.start();
       } catch (err) {
@@ -208,10 +219,19 @@ export default class App extends Component {
     };
     try {
       rec.start();
-      this.setState({ oListening: true, oNote: '' });
+      this.setState({ voice: mode, oNote: '' });
     } catch (err) {
       this.stopVoice(blocked);
     }
+  }
+  // Letting go ends the recording but keeps the last words, which arrive a moment later.
+  releaseVoice() {
+    const rec = this.rec;
+    if (!rec || this.state.voice !== 'hold') return;
+    rec.released = true;
+    this.setState({ voice: 'finishing' });
+    this.finishTimer = setTimeout(() => rec.onend(), 4000);
+    rec.stop();
   }
   say(msg) {
     clearTimeout(this.t);
@@ -717,15 +737,16 @@ export default class App extends Component {
         const out = readFood(s.oItems, s.oItemName, { last: s.oLast, base: s.oBase, T });
         this.setState({ oItems: out.items, oLast: out.last, oBase: out.base, oItemName: '', oNote: out.note });
       };
-      v.oListening = s.oListening;
-      v.micLabel = T(s.oListening ? 'Listening. Tap to stop' : 'Speak your order');
-      v.micBd = '#0F766E';
-      v.micBg = s.oListening ? '#0F766E' : '#FFFFFF';
-      v.micFg = s.oListening ? '#FFFFFF' : '#0F766E';
+      v.tapping = s.voice === 'tap';
+      v.holding = s.voice === 'hold';
+      v.holdLabel = T(v.holding ? 'Listening. Let go to add' : s.voice === 'finishing' ? 'Adding…' : 'Hold to talk');
+      v.holdStart = () => this.startVoice('hold');
+      v.holdEnd = () => this.releaseVoice();
+      v.micLabel = T(v.tapping ? 'Listening. Tap to stop' : 'Speak your order');
       v.voiceNote = s.oNote || T('Say or type "2 masala dosa", then "make it 4", "one more coffee" or "remove coffee".');
       v.toggleVoice = () => {
-        if (s.oListening) this.stopVoice();
-        else this.startVoice();
+        if (v.tapping) this.stopVoice();
+        else this.startVoice('tap');
       };
       const step = (id, by) =>
         this.setState((st) => ({
@@ -759,7 +780,7 @@ export default class App extends Component {
         dec: () => step(it.id, -1),
         inc: () => step(it.id, 1),
       }));
-      v.cantSaveOrder = s.oItems.length === 0 && !s.oItemName.trim();
+      v.cantSaveOrder = s.voice === 'finishing' || (s.oItems.length === 0 && !s.oItemName.trim());
       v.saveOrder = () => {
         if (v.cantSaveOrder) return;
         const items = readFood(s.oItems, s.oItemName, { last: s.oLast, base: s.oBase, T }).items;

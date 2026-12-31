@@ -36,3 +36,9 @@ export const SavedIcon = (p) => (
     <path d="M9.5 12l2 2 3.5-3.5" />
   </Icon>
 );
+export const MicIcon = (p) => (
+  <Icon {...p}>
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5 11a7 7 0 0014 0M12 18v3" />
+  </Icon>
+);
