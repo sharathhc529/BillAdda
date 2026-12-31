@@ -4,8 +4,8 @@ import { balances, formatRupees, total, transfers } from '../src/lib/money.js';
 import { readFood } from '../src/lib/readFood.js';
 
 const speak = (phrases, options = {}) => {
-  let state = { items: [], last: null };
-  for (const phrase of phrases) state = readFood(state.items, phrase, { ...options, last: state.last });
+  let state = { items: [], last: null, base: 0 };
+  for (const phrase of phrases) state = readFood(state.items, phrase, { ...options, last: state.last, base: state.base });
   return state.items.map((i) => `${i.qty} ${i.name}`);
 };
 
@@ -13,6 +13,18 @@ describe('reading food phrases', () => {
   test('food first, then the number', () => expect(speak(['masala dosa', 'four'])).toEqual(['4 Masala dosa']));
   test('several items', () => expect(speak(['2 coffee and 3 idli'])).toEqual(['2 Coffee', '3 Idli']));
   test('changes', () => expect(speak(['2 coffee', 'dosa', 'make it 3', 'one more coffee', 'remove dosa'])).toEqual(['3 Coffee']));
+  test.each([
+    [['masala dosa', 'masala dosa'], '2 Masala dosa'],
+    [['2 masala dosa', '3 masala dosa'], '5 Masala dosa'],
+    [['2 masala dosa', 'masala dosa 3'], '5 Masala dosa'],
+    [['2 masala dosa', 'Masala Dosa', 'three'], '5 Masala dosa'],
+    [['masala dosa', 'four', 'masala dosa'], '5 Masala dosa'],
+    [['2 masala dosa', 'masala dosa', 'make it 4'], '4 Masala dosa'],
+    [['ಎರಡು ದೋಸೆ', 'ದೋಸೆ', 'ಮೂರು'], '5 ದೋಸೆ'],
+  ])('repeating an item adds to it: %j', (phrases, result) => {
+    expect(speak(phrases)).toEqual([result]);
+    expect(speak(phrases, { voice: true })).toEqual([result]);
+  });
   test('names with numbers', () => expect(speak(['chicken 65', '7 up'])).toEqual(['1 Chicken 65', '1 7 up']));
   test('dish names with "and"', () => expect(speak(['fish and chips'], { voice: true })).toEqual(['1 Fish and chips']));
   test.each([
@@ -22,7 +34,7 @@ describe('reading food phrases', () => {
     ['రెండు దోస మరియు ఒక కాఫీ', 'ఇంకో కాఫీ', 'దోస వద్దు', '2 కాఫీ'],
   ])('%s', (add, more, remove, left) => expect(speak([add, more, remove])).toEqual([left]));
   test('keeps the price', () =>
-    expect(readFood([{ id: 'a', name: 'Dosa', qty: 1, price: '70' }], 'dosa 3').items[0]).toMatchObject({ qty: 3, price: '70' }));
+    expect(readFood([{ id: 'a', name: 'Dosa', qty: 1, price: '70' }], 'dosa 3').items[0]).toMatchObject({ qty: 4, price: '70' }));
 });
 
 describe('money', () => {

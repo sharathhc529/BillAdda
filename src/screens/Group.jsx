@@ -1,4 +1,5 @@
 import { BackIcon, TrashIcon, PlusIcon } from '../components/Icons.jsx';
+import SavedOrder from '../components/SavedOrder.jsx';
 import LangSwitch from '../components/LangSwitch.jsx';
 
 export default function Group({ v }) {
@@ -290,66 +291,8 @@ export default function Group({ v }) {
                   </p>
                 </>
               )}
-              {v.orderRows.map((od, index) => (
-                <div
-                  key={index}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    padding: '10px 4px 10px 14px',
-                    background: '#FFFFFF',
-                    border: '1px solid #E5E7EB',
-                    borderRadius: '12px',
-                  }}
-                >
-                  <button
-                    type="button"
-                    onClick={od.edit}
-                    aria-label={od.editLabel}
-                    style={{
-                      flex: '1',
-                      minWidth: '0',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '12px',
-                      minHeight: '44px',
-                      padding: '0',
-                      border: '0',
-                      background: 'transparent',
-                      textAlign: 'left',
-                      color: 'inherit',
-                      fontSize: 'inherit',
-                    }}
-                  >
-                    <span style={{ flex: '1', minWidth: '0', display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                      <span style={{ fontSize: '15px', fontWeight: '600', color: '#111827' }}>{od.name}</span>
-                      <span style={{ fontSize: '12px', color: '#4B5563' }}>{od.meta}</span>
-                      <span style={{ fontSize: '13px', lineHeight: '1.45', color: '#374151' }}>{od.itemsLine}</span>
-                    </span>
-                    <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
-                      <span style={{ fontSize: '15px', fontWeight: '600', color: '#111827' }}>{od.total}</span>
-                      <span style={{ fontSize: '13px', fontWeight: '600', color: '#0F766E' }}>{v.t.edit}</span>
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={od.removeLabel}
-                    onClick={od.remove}
-                    style={{
-                      width: '44px',
-                      height: '44px',
-                      border: '0',
-                      background: 'transparent',
-                      color: '#6B7280',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <TrashIcon size="18"></TrashIcon>
-                  </button>
-                </div>
+              {v.orderRows.map((order) => (
+                <SavedOrder key={order.id} order={order} labels={v.t} />
               ))}
             </div>
           </>

@@ -73,6 +73,7 @@ export default class App extends Component {
       oItems: [],
       oItemName: '',
       oLast: null,
+      oBase: 0,
       oListening: false,
       oNote: '',
     };
@@ -180,8 +181,8 @@ export default class App extends Component {
       if (this.rec !== rec) return;
       const heard = ev.results[ev.results.length - 1][0].transcript;
       this.setState((st) => {
-        const out = readFood(st.oItems, heard, { voice: true, last: st.oLast, T });
-        return { oItems: out.items, oLast: out.last, oNote: T('Heard "{a}". {b}', { a: heard.trim(), b: out.note }) };
+        const out = readFood(st.oItems, heard, { voice: true, last: st.oLast, base: st.oBase, T });
+        return { oItems: out.items, oLast: out.last, oBase: out.base, oNote: T('Heard "{a}". {b}', { a: heard.trim(), b: out.note }) };
       });
     };
     rec.onerror = (ev) => {
@@ -678,24 +679,30 @@ export default class App extends Component {
       });
       v.noOrders = orders.length === 0;
       v.orderRows = orders.map((o) => ({
+        id: o.id,
         name: o.name,
-        meta:
-          shortDate(o.date, s.lang) +
-          ' · ' +
-          countText(count(o.items)) +
-          (cost(o.items) && unpriced(o.items) ? ' · ' + priceNote(o.items) : ''),
+        meta: shortDate(o.date, s.lang) + ' · ' + countText(count(o.items)),
+        priced: cost(o.items) > 0,
+        priceNote: cost(o.items) ? priceNote(o.items) : '',
         total: cost(o.items) ? formatRupees(cost(o.items)) : T('No price yet'),
-        itemsLine: o.items.map((i) => i.qty + '× ' + i.name).join(', '),
+        lines: o.items.map((i) => ({ id: i.id, qty: i.qty, name: i.name, amount: priced(i) ? formatRupees(i.qty * priced(i)) : '–' })),
         editLabel: T('Edit {a}', { a: o.name }),
         removeLabel: T('Delete {a}', { a: o.name }),
         edit: () =>
-          this.go('order', { oEditId: o.id, oName: o.name, oItems: o.items.map((i) => Object.assign({}, i)), oItemName: '', oLast: null }),
+          this.go('order', {
+            oEditId: o.id,
+            oName: o.name,
+            oItems: o.items.map((i) => Object.assign({}, i)),
+            oItemName: '',
+            oLast: null,
+            oBase: 0,
+          }),
         remove: () => {
           this.updGroup((gg) => Object.assign({}, gg, { orders: (gg.orders || []).filter((y) => y.id !== o.id) }));
           this.say(T('Deleted "{a}"', { a: o.name }));
         },
       }));
-      v.goOrder = () => this.go('order', { oEditId: null, oName: '', oItems: [], oItemName: '', oLast: null });
+      v.goOrder = () => this.go('order', { oEditId: null, oName: '', oItems: [], oItemName: '', oLast: null, oBase: 0 });
       v.orderTitle = T(s.oEditId ? 'Edit food order' : 'New food order');
       v.orderSaveLabel = T(s.oEditId ? 'Save changes' : 'Order');
       v.oName = s.oName;
@@ -705,8 +712,8 @@ export default class App extends Component {
       v.cantAddOItem = !s.oItemName.trim();
       v.addOItem = () => {
         if (!s.oItemName.trim()) return;
-        const out = readFood(s.oItems, s.oItemName, { last: s.oLast, T });
-        this.setState({ oItems: out.items, oLast: out.last, oItemName: '', oNote: out.note });
+        const out = readFood(s.oItems, s.oItemName, { last: s.oLast, base: s.oBase, T });
+        this.setState({ oItems: out.items, oLast: out.last, oBase: out.base, oItemName: '', oNote: out.note });
       };
       v.oListening = s.oListening;
       v.micLabel = T(s.oListening ? 'Listening. Tap to stop' : 'Speak your order');
@@ -744,7 +751,7 @@ export default class App extends Component {
       v.cantSaveOrder = s.oItems.length === 0 && !s.oItemName.trim();
       v.saveOrder = () => {
         if (v.cantSaveOrder) return;
-        const items = readFood(s.oItems, s.oItemName, { last: s.oLast, T }).items;
+        const items = readFood(s.oItems, s.oItemName, { last: s.oLast, base: s.oBase, T }).items;
         if (!items.length) {
           this.setState({ oItems: items, oItemName: '' });
           this.say(T('Add at least one food item first.'));
