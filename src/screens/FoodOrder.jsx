@@ -248,12 +248,6 @@ export default function FoodOrder({ v }) {
             </div>
           ))}
         </div>
-        {v.canDeleteOrder && (
-          <button type="button" className="delete-order" onClick={v.deleteOrder}>
-            <TrashIcon size="18" />
-            {v.t.deleteOrder}
-          </button>
-        )}
       </div>
       <div style={{ padding: '12px 16px 20px', background: '#FFFFFF', borderTop: '1px solid #E5E7EB' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '12px', marginBottom: '10px' }}>

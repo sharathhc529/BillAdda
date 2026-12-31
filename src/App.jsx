@@ -681,7 +681,6 @@ export default class App extends Component {
       const deleteOrder = (o) => {
         if (!window.confirm(T('Delete "{a}" and everything in it?', { a: o.name }))) return;
         this.updGroup((gg) => Object.assign({}, gg, { orders: (gg.orders || []).filter((y) => y.id !== o.id) }));
-        this.go('group', { gTab: 'food', oEditId: null });
         this.say(T('Deleted "{a}"', { a: o.name }));
       };
       v.orderRows = orders.map((o) => ({
@@ -736,9 +735,6 @@ export default class App extends Component {
       v.oCountLabel = s.oItems.length ? T('Your order') + ' · ' + countText(count(s.oItems)) : T('Your order');
       v.oTotal = formatRupees(cost(s.oItems));
       v.oPriceNote = priceNote(s.oItems) || T('Prices are optional. You can add them later.');
-      const editing = orders.find((o) => o.id === s.oEditId);
-      v.canDeleteOrder = !!editing;
-      v.deleteOrder = () => deleteOrder(editing);
       v.oItemRows = s.oItems.map((it) => ({
         id: it.id,
         removeLabel: T('Remove {a}', { a: it.name }),

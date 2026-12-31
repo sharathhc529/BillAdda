@@ -98,5 +98,4 @@ export const LABELS = {
   savedOnThisDevice: 'Saved on this device',
   installApp: 'Install app',
   deleteGroup: 'Delete group',
-  deleteOrder: 'Delete order',
 };
