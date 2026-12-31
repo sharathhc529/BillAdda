@@ -1,4 +1,5 @@
-import { BackIcon, MinusIcon, PlusIcon, TrashIcon } from '../components/Icons.jsx';
+import { BackIcon, MicIcon, MinusIcon, PlusIcon, TrashIcon } from '../components/Icons.jsx';
+import HoldButton from '../components/HoldButton.jsx';
 import LangSwitch from '../components/LangSwitch.jsx';
 
 export default function FoodOrder({ v }) {
@@ -99,30 +100,16 @@ export default function FoodOrder({ v }) {
               {v.t.add}
             </button>
           </div>
-          <button
-            type="button"
-            aria-pressed={v.oListening}
-            onClick={v.toggleVoice}
-            style={{
-              height: '48px',
-              borderRadius: '12px',
-              border: `1.5px solid ${v.micBd}`,
-              background: v.micBg,
-              color: v.micFg,
-              fontSize: '15px',
-              fontWeight: '600',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px',
-            }}
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <rect x="9" y="3" width="6" height="11" rx="3"></rect>
-              <path d="M5 11a7 7 0 0014 0M12 18v3"></path>
-            </svg>
-            {v.micLabel}
-          </button>
+          <div className="mic-buttons">
+            <button type="button" className="mic-button" aria-pressed={v.tapping} onClick={v.toggleVoice}>
+              <MicIcon size="20" />
+              {v.micLabel}
+            </button>
+            <HoldButton active={v.holding} onHold={v.holdStart} onRelease={v.holdEnd}>
+              <MicIcon size="20" />
+              {v.holdLabel}
+            </HoldButton>
+          </div>
           <span role="status" style={{ fontSize: '13px', lineHeight: '1.5', color: '#4B5563' }}>
             {v.voiceNote}
           </span>
