@@ -1,4 +1,4 @@
-import { BackIcon, MinusIcon, PlusIcon } from '../components/Icons.jsx';
+import { BackIcon, MinusIcon, PlusIcon, TrashIcon } from '../components/Icons.jsx';
 import LangSwitch from '../components/LangSwitch.jsx';
 
 export default function FoodOrder({ v }) {
@@ -147,9 +147,9 @@ export default function FoodOrder({ v }) {
               </p>
             </>
           )}
-          {v.oItemRows.map((oi, index) => (
+          {v.oItemRows.map((oi) => (
             <div
-              key={index}
+              key={oi.id}
               style={{
                 display: 'flex',
                 flexDirection: 'column',
@@ -160,9 +160,12 @@ export default function FoodOrder({ v }) {
                 borderRadius: '12px',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ flex: '1', minWidth: '0', overflowWrap: 'anywhere', fontSize: '15px', fontWeight: '600' }}>{oi.name}</span>
                 <span style={{ fontSize: '15px', fontWeight: '600' }}>{oi.lineTotal}</span>
+                <button type="button" className="delete-button" aria-label={oi.removeLabel} onClick={oi.remove}>
+                  <TrashIcon size="18" />
+                </button>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <div
@@ -245,6 +248,12 @@ export default function FoodOrder({ v }) {
             </div>
           ))}
         </div>
+        {v.canDeleteOrder && (
+          <button type="button" className="delete-order" onClick={v.deleteOrder}>
+            <TrashIcon size="18" />
+            {v.t.deleteOrder}
+          </button>
+        )}
       </div>
       <div style={{ padding: '12px 16px 20px', background: '#FFFFFF', borderTop: '1px solid #E5E7EB' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '12px', marginBottom: '10px' }}>

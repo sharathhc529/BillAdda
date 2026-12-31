@@ -12,7 +12,7 @@ export default function SavedOrder({ order, labels }) {
         <button type="button" className="order-edit" aria-label={order.editLabel} onClick={order.edit}>
           {labels.edit}
         </button>
-        <button type="button" className="order-delete" aria-label={order.removeLabel} onClick={order.remove}>
+        <button type="button" className="delete-button" aria-label={order.removeLabel} onClick={order.remove}>
           <TrashIcon size="18" />
         </button>
       </header>
